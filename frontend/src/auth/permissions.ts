@@ -1,0 +1,120 @@
+import type { Permission, UserRole } from '@/types'
+
+export const ROLE_DEFAULT_PERMISSIONS: Record<UserRole, Permission[]> = {
+  OWNER: [
+    'DASHBOARD_FULL',
+    'INVOICE_VIEW',
+    'INVOICE_CREATE',
+    'INVOICE_EDIT',
+    'INVOICE_APPROVE',
+    'INVOICE_DELETE',
+    'PAYMENT_VIEW',
+    'PAYMENT_CREATE',
+    'PAYMENT_RECONCILE',
+    'CUSTOMER_VIEW',
+    'CUSTOMER_MANAGE',
+    'SUPPLIER_VIEW',
+    'SUPPLIER_MANAGE',
+    'EXPENSE_VIEW',
+    'EXPENSE_SUBMIT',
+    'EXPENSE_APPROVE',
+    'CASHFLOW_VIEW',
+    'ANALYTICS_FULL',
+    'TAX_REPORTS_VIEW',
+    'AI_FULL',
+    'DOCUMENTS_VIEW',
+    'DOCUMENTS_UPLOAD',
+    'TEAM_MANAGE',
+    'ROLES_MANAGE',
+    'SUBSCRIPTION_MANAGE',
+    'BUSINESS_SETTINGS_FULL',
+    'AUDIT_LOGS_FULL',
+  ],
+  ADMIN: [
+    'DASHBOARD_FULL',
+    'INVOICE_VIEW',
+    'INVOICE_CREATE',
+    'INVOICE_EDIT',
+    'INVOICE_APPROVE',
+    'PAYMENT_VIEW',
+    'PAYMENT_CREATE',
+    'CUSTOMER_VIEW',
+    'CUSTOMER_MANAGE',
+    'SUPPLIER_VIEW',
+    'SUPPLIER_MANAGE',
+    'EXPENSE_VIEW',
+    'EXPENSE_SUBMIT',
+    'EXPENSE_APPROVE',
+    'CASHFLOW_VIEW',
+    'ANALYTICS_FULL',
+    'AI_FULL',
+    'DOCUMENTS_VIEW',
+    'DOCUMENTS_UPLOAD',
+    'TEAM_MANAGE',
+    'BUSINESS_SETTINGS_LIMITED',
+    'AUDIT_LOGS_OPERATIONAL',
+  ],
+  ACCOUNTANT: [
+    'DASHBOARD_FINANCIAL',
+    'INVOICE_VIEW',
+    'INVOICE_CREATE',
+    'INVOICE_EDIT',
+    'INVOICE_APPROVE',
+    'PAYMENT_VIEW',
+    'PAYMENT_CREATE',
+    'PAYMENT_RECONCILE',
+    'CUSTOMER_VIEW',
+    'SUPPLIER_VIEW',
+    'EXPENSE_VIEW',
+    'EXPENSE_APPROVE',
+    'CASHFLOW_VIEW',
+    'ANALYTICS_FINANCIAL',
+    'TAX_REPORTS_VIEW',
+    'AI_FINANCIAL',
+    'DOCUMENTS_VIEW',
+    'DOCUMENTS_UPLOAD',
+  ],
+  EMPLOYEE: [
+    'DASHBOARD_ASSIGNED',
+    'TASKS_VIEW',
+    'CUSTOMER_VIEW',
+    'INVOICE_VIEW',
+    'INVOICE_CREATE',
+    'PAYMENT_VIEW',
+    'PAYMENT_CREATE',
+    'EXPENSE_SUBMIT',
+    'DOCUMENTS_VIEW',
+    'DOCUMENTS_UPLOAD',
+    'AI_LIMITED',
+  ],
+  SUPER_ADMIN: [
+    'DASHBOARD_PLATFORM',
+    'PLATFORM_MANAGE',
+    'SUBSCRIPTION_MANAGE',
+    'AUDIT_LOGS_FULL',
+  ],
+}
+
+export const ROLE_HOME_PATH: Record<UserRole, string> = {
+  OWNER: '/app/owner/dashboard',
+  ADMIN: '/app/admin/dashboard',
+  ACCOUNTANT: '/app/accountant/dashboard',
+  EMPLOYEE: '/app/employee/dashboard',
+  SUPER_ADMIN: '/app/super-admin/dashboard',
+}
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  OWNER: 'Business Owner',
+  ADMIN: 'Business Admin',
+  ACCOUNTANT: 'Accountant',
+  EMPLOYEE: 'Employee',
+  SUPER_ADMIN: 'Platform Super Admin',
+}
+
+export function hasPermission(userPermissions: Permission[], required?: Permission | Permission[]): boolean {
+  if (!required) return true
+  if (Array.isArray(required)) {
+    return required.some((p) => userPermissions.includes(p))
+  }
+  return userPermissions.includes(required)
+}
