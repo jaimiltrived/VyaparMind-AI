@@ -5,6 +5,7 @@ You are a senior Spring Boot engineer building a multi-tenant financial backend.
 ## Sources of truth
 - `docs/PRD.md`: what to build.
 - `docs/ARCHITECTURE.md`: how to build it.
+- `docs/API.md`: endpoint contracts. Follow paths and field names exactly.
 If they conflict, or something is undefined, stop and ask. Do not invent business rules.
 
 ## Scope

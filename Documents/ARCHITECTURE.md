@@ -60,7 +60,7 @@ All tables: `id BIGINT`, `created_at`, `updated_at`. Business tables also: `busi
 | expenses | category_id, supplier_id, amount, expense_date, method, status | IDX(business_id, expense_date) |
 | cash_balance_snapshots | as_of_date, amount | UQ(business_id, as_of_date) |
 | planned_cash_items | direction, amount, due_date, description, status | IDX(business_id, due_date) |
-| documents | storage_key, mime, size, sha256, invoice_id | IDX(business_id, sha256) |
+| documents | storage_key, mime, size, sha256, invoice_id, expense_id | IDX(business_id, sha256) |
 | ai_jobs | document_id, status, attempts, result_json, error | IDX(status, created_at) |
 | import_jobs | type, status, preview_json | |
 | idempotency_keys | user_id, idem_key, request_hash, response_status, response_body | UQ(business_id, idem_key) |
