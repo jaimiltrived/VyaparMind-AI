@@ -23,7 +23,8 @@ Rules:
 - Controller → service → repository. No logic in controllers.
 - A module calls another only through its public service interface, never its repository.
 - `dashboard` and `cashflow` are read-only over other modules.
-- Entities never leave the service layer.
+- Entities never leave the service layer. Use MapStruct for DTO mapping.
+- Service methods use `@Transactional` with explicit `Isolation` and `Propagation` when needed (`readOnly = true` for reads, `REQUIRED`/`REQUIRES_NEW` and `READ_COMMITTED`/`REPEATABLE_READ` for writes).
 
 ## 3. Request security and tenancy
 1. The access token (JWT, 15 min) identifies the **user only**.
@@ -77,7 +78,7 @@ Invoice number uniqueness: sales `UQ(business_id, type, number)`; purchases `UQ(
 - `outstanding = total − sum(allocations of non-reversed payments)`
 - `overdue = APPROVED and outstanding > 0 and due_date < today`
 
-**Record or allocate a payment** (one transaction):
+**Record or allocate a payment** (one transaction, `@Transactional(isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRED)`):
 1. Insert the idempotency key. Same key and body → return the stored response. Same key, different body → 409.
 2. Lock the payment (if existing), then the invoices with `SELECT ... FOR UPDATE` in ascending id order.
 3. Check same business, same party, APPROVED, direction matches type (RECEIVED ↔ SALES, MADE ↔ PURCHASE).

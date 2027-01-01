@@ -26,8 +26,8 @@ Never say something works unless you ran it.
 - Every protected endpoint checks a permission. Other tenants' records return 404.
 - `BigDecimal` and `DECIMAL` for money. No float or double.
 - Totals, balances and statuses are computed on the server.
-- Financial writes are `@Transactional`, locked as described, idempotent and audited.
-- DTOs only in APIs. Constructor injection.
+- Financial writes are `@Transactional` (specify `Isolation` and `Propagation` explicitly when needed, e.g., `READ_COMMITTED`/`REPEATABLE_READ` and `REQUIRED`/`REQUIRES_NEW`, and `readOnly = true` for read-only queries), locked as described, idempotent and audited.
+- DTOs only in APIs (use MapStruct for DTO mapping). Constructor injection.
 - Never edit an applied Flyway migration; add a new one.
 - No secrets in code or git. Use SLF4J for logging; never log passwords or tokens.
 - AI output is untrusted input and needs human approval.
