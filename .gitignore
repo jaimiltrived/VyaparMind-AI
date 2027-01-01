@@ -1,3 +1,23 @@
+# Dependencies & build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Logs & env
+*.log
+logs/
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backend (Spring Boot / Maven)
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -31,21 +51,6 @@ build/
 
 ### VS Code ###
 .vscode/
-
-### Environment & Local Config ###
-.env
-.env.*
-!.env.example
-application-local.properties
-application-local.yml
-
-### Logs ###
-*.log
-logs/
-
-### OS ###
-.DS_Store
-Thumbs.db
 
 ### AI / Editor ###
 .junie/
