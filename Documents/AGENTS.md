@@ -29,7 +29,7 @@ Never say something works unless you ran it.
 - Financial writes are `@Transactional`, locked as described, idempotent and audited.
 - DTOs only in APIs. Constructor injection.
 - Never edit an applied Flyway migration; add a new one.
-- No secrets in code or git. Never log passwords or tokens.
+- No secrets in code or git. Use SLF4J for logging; never log passwords or tokens.
 - AI output is untrusted input and needs human approval.
 
 ## Definition of done

@@ -3,11 +3,12 @@
 ## 1. Stack
 | Concern | Choice |
 |---|---|
-| Language | Java 25 (LTS) |
+| Language | Java 17.0.14 |
 | Framework | Spring Boot 4.2.x (MVC, Security, Data JPA, Validation, Actuator) |
 | Build | Maven with wrapper |
 | Database | MySQL 8.4 LTS, Flyway migrations, `ddl-auto=validate` |
 | Docs | springdoc-openapi (a release compatible with Boot 4) |
+| Logging | SLF4J (Logback with JSON logs and `traceId` MDC) |
 | Tests | JUnit 5, Mockito, Testcontainers (real MySQL), ArchUnit |
 | Local | Docker Compose: MySQL, Mailpit |
 
@@ -121,4 +122,4 @@ Base `/api/v1`. Errors use RFC 9457 `ProblemDetail` with `code` and `traceId`. S
 For `/businesses/{id}/...` the path id is checked against membership. `Idempotency-Key` is required on payment creation, allocation and reversal.
 
 ## 9. Operations
-Profiles `dev`, `test`, `prod`; secrets from environment variables; CORS allowlist; rate limits on auth endpoints; JSON logs with a trace id; Actuator health only is public; multi-stage Dockerfile; CI runs build and tests; database and file backups with a tested restore.
+Profiles `dev`, `test`, `prod`; secrets from environment variables; CORS allowlist; rate limits on auth endpoints; SLF4J (Logback) JSON logs with a trace id; Actuator health only is public; multi-stage Dockerfile; CI runs build and tests; database and file backups with a tested restore.
