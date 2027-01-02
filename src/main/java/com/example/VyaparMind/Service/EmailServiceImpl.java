@@ -21,6 +21,8 @@ import java.time.Year;
 public class EmailServiceImpl implements EmailService {
 
     private static final String ACTIVATION_TEMPLATE = "EmailTemplates/activation-email";
+    private static final String FORGOT_PASSWORD_OTP_TEMPLATE = "EmailTemplates/forgot-password-otp-email";
+    private static final String INVITATION_TEMPLATE = "EmailTemplates/invitation-email";
 
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
@@ -46,7 +48,58 @@ public class EmailServiceImpl implements EmailService {
         context.setVariable("currentYear", Year.now().getValue());
 
         String htmlBody = templateEngine.process(ACTIVATION_TEMPLATE, context);
+        sendHtmlEmail(recipientEmail, "Verify your VyaparMind AI account", htmlBody);
+        log.info("Thymeleaf verification email dispatched to {}", maskEmail(recipientEmail));
+    }
 
+    @Override
+    public void sendPasswordResetOtpEmail(String recipientEmail, String recipientName, String rawOtp, long expiryMinutes) {
+        Context context = new Context();
+        context.setVariable("recipientName", recipientName);
+        context.setVariable("otp", rawOtp);
+        context.setVariable("expiryMinutes", expiryMinutes);
+        context.setVariable("currentYear", Year.now().getValue());
+
+        String htmlBody = templateEngine.process(FORGOT_PASSWORD_OTP_TEMPLATE, context);
+        sendHtmlEmail(recipientEmail, "Password reset OTP — VyaparMind AI", htmlBody);
+        log.info("Password reset OTP email dispatched to {}", maskEmail(recipientEmail));
+    }
+
+    @Override
+    public void sendBusinessInvitationEmail(
+            String recipientEmail,
+            String businessName,
+            String role,
+            String rawToken,
+            long expiryDays
+    ) {
+        String acceptLink = String.format("%s/invitations/accept?token=%s", verificationBaseUrl, rawToken);
+
+        Context context = new Context();
+        context.setVariable("businessName", businessName);
+        context.setVariable("role", role);
+        context.setVariable("acceptLink", acceptLink);
+        context.setVariable("rawToken", rawToken);
+        context.setVariable("expiryDays", expiryDays);
+        context.setVariable("currentYear", Year.now().getValue());
+
+        String htmlBody = templateEngine.process(INVITATION_TEMPLATE, context);
+        sendHtmlEmail(recipientEmail, "You are invited to join " + businessName + " — VyaparMind AI", htmlBody);
+        log.info("Business invitation email dispatched to {} for business={}", maskEmail(recipientEmail), businessName);
+    }
+
+    private String maskEmail(String email) {
+        if (email == null || !email.contains("@")) {
+            return "***";
+        }
+        int atIndex = email.indexOf('@');
+        if (atIndex <= 1) {
+            return "***" + email.substring(atIndex);
+        }
+        return email.charAt(0) + "***" + email.substring(atIndex);
+    }
+
+    private void sendHtmlEmail(String recipientEmail, String subject, String htmlBody) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(
@@ -56,13 +109,12 @@ public class EmailServiceImpl implements EmailService {
             );
             helper.setFrom(fromAddress);
             helper.setTo(recipientEmail);
-            helper.setSubject("Verify your VyaparMind AI account");
+            helper.setSubject(subject);
             helper.setText(htmlBody, true);
 
             mailSender.send(mimeMessage);
-            log.info("Thymeleaf verification email dispatched to {}", recipientEmail);
         } catch (MessagingException ex) {
-            throw new MailSendException("Failed to build verification email", ex);
+            throw new MailSendException("Failed to build email message", ex);
         }
     }
 }

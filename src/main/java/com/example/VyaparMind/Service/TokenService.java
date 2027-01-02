@@ -21,6 +21,11 @@ public class TokenService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    public String generateNumericOtp() {
+        int code = secureRandom.nextInt(1_000_000);
+        return String.format("%06d", code);
+    }
+
     public String hashToken(String rawToken) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -29,5 +34,15 @@ public class TokenService {
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 algorithm not available", ex);
         }
+    }
+
+    public boolean constantTimeEquals(String hashA, String hashB) {
+        if (hashA == null || hashB == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                hashA.getBytes(StandardCharsets.UTF_8),
+                hashB.getBytes(StandardCharsets.UTF_8)
+        );
     }
 }

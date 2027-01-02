@@ -5,6 +5,12 @@ import com.example.VyaparMind.Entity.TokenType;
 import com.example.VyaparMind.Entity.User;
 import com.example.VyaparMind.Entity.UserActionToken;
 import com.example.VyaparMind.Entity.UserStatus;
+import com.example.VyaparMind.Repository.BusinessMembershipRepository;
+import com.example.VyaparMind.Repository.BusinessRepository;
+import com.example.VyaparMind.Repository.InvitationRepository;
+import com.example.VyaparMind.Repository.PasswordResetOtpRepository;
+import com.example.VyaparMind.Repository.RefreshTokenRepository;
+import com.example.VyaparMind.Repository.ResetPasswordTokenRepository;
 import com.example.VyaparMind.Repository.UserActionTokenRepository;
 import com.example.VyaparMind.Repository.UserRepository;
 import com.example.VyaparMind.Service.TokenService;
@@ -57,6 +63,24 @@ class AuthRegistrationIntegrationTest {
     private UserActionTokenRepository tokenRepository;
 
     @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @Autowired
+    private PasswordResetOtpRepository passwordResetOtpRepository;
+
+    @Autowired
+    private ResetPasswordTokenRepository resetPasswordTokenRepository;
+
+    @Autowired
+    private InvitationRepository invitationRepository;
+
+    @Autowired
+    private BusinessMembershipRepository businessMembershipRepository;
+
+    @Autowired
+    private BusinessRepository businessRepository;
+
+    @Autowired
     private TokenService tokenService;
 
     @Autowired
@@ -67,6 +91,12 @@ class AuthRegistrationIntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
+        invitationRepository.deleteAll();
+        businessMembershipRepository.deleteAll();
+        businessRepository.deleteAll();
+        resetPasswordTokenRepository.deleteAll();
+        passwordResetOtpRepository.deleteAll();
+        refreshTokenRepository.deleteAll();
         tokenRepository.deleteAll();
         userRepository.deleteAll();
         reset(mailSender);
@@ -76,7 +106,7 @@ class AuthRegistrationIntegrationTest {
     }
 
     @Test
-    void register_defaultsToBusinessOwner_storesHashedTokenAndSendsEmail() throws Exception {
+    void register_defaultsToEmployee_storesHashedTokenAndSendsEmail() throws Exception {
         String body = """
                 {
                   "name": "Ravi Patel",
@@ -89,11 +119,13 @@ class AuthRegistrationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value("Ravi Patel"))
-                .andExpect(jsonPath("$.email").value("ravi@example.com"))
-                .andExpect(jsonPath("$.role").value("BUSINESS_OWNER"))
-                .andExpect(jsonPath("$.status").value("PENDING_VERIFICATION"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.statusCode").value(201))
+                .andExpect(jsonPath("$.data.id").isNumber())
+                .andExpect(jsonPath("$.data.name").value("Ravi Patel"))
+                .andExpect(jsonPath("$.data.email").value("ravi@example.com"))
+                .andExpect(jsonPath("$.data.role").value("EMPLOYEE"))
+                .andExpect(jsonPath("$.data.status").value("PENDING_VERIFICATION"));
 
         User savedUser = userRepository.findByEmailIgnoreCase("ravi@example.com").orElseThrow();
         assertThat(savedUser.getPasswordHash()).isNotEqualTo("S3cure!pass99");
@@ -134,7 +166,7 @@ class AuthRegistrationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(accountantBody))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("ACCOUNTANT"));
+                .andExpect(jsonPath("$.data.role").value("ACCOUNTANT"));
 
         String employeeBody = """
                 {
@@ -149,7 +181,7 @@ class AuthRegistrationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(employeeBody))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("EMPLOYEE"));
+                .andExpect(jsonPath("$.data.role").value("EMPLOYEE"));
 
         String adminAliasBody = """
                 {
@@ -163,8 +195,8 @@ class AuthRegistrationIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(adminAliasBody))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("BUSINESS_ADMIN"));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test
@@ -235,7 +267,9 @@ class AuthRegistrationIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/verify-email")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(verifyBody))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.statusCode").value(200));
 
         User verifiedUser = userRepository.findByEmailIgnoreCase("ravi@example.com").orElseThrow();
         assertThat(verifiedUser.getStatus()).isEqualTo(UserStatus.ACTIVE);
